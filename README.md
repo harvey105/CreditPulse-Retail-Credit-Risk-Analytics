@@ -205,7 +205,7 @@ Scoped deliberately to **physical, PK/FK-eligible tables only** - dimensions and
     'attributeBackgroundColorEven': '#EAD9F2',
     'fontFamily': 'sans-serif'
   },
-  'er': { 'entityPadding': 18, 'minEntityWidth': 170, 'fontSize': 13 }
+  'er': { 'entityPadding': 20, 'minEntityWidth': 300 }
 }}%%
 erDiagram
     DIM_CLIENT ||--o{ FACT_LOAN_SNAPSHOT : "SK_ID_CURR (1:N)"
