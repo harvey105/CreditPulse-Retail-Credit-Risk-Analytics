@@ -195,17 +195,25 @@ Scoped deliberately to **physical, PK/FK-eligible tables only** - dimensions and
 %%{init: {
   'theme': 'base',
   'themeVariables': {
-    'background': '#F3E5F5',
-    'primaryColor': '#E1BEE7',
-    'primaryTextColor': '#3A0A50',
-    'primaryBorderColor': '#7B1FA2',
-    'lineColor': '#7B1FA2',
-    'tertiaryColor': '#F3E5F5',
-    'attributeBackgroundColorOdd': '#F8F1FB',
-    'attributeBackgroundColorEven': '#EAD9F2',
-    'fontFamily': 'sans-serif'
+    'primaryColor': '#0B2545',
+    'primaryTextColor': '#FFFFFF',
+    'primaryBorderColor': '#0B2545',
+    'lineColor': '#2E5EAA',
+    'textColor': '#0B2545',
+    'secondaryColor': '#2E5EAA',
+    'tertiaryColor': '#F3F6FA',
+    'attributeBackgroundColorOdd': '#FFFFFF',
+    'attributeBackgroundColorEven': '#F8FAFC',
+    'fontFamily': '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif',
+    'fontSize': '12px'
   },
-  'er': { 'entityPadding': 20, 'minEntityWidth': 300 }
+  'themeCSS': 'svg { background-color: #FFFFFF !important; border-radius: 10px; padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); } .er.entityLabel { font-weight: 700; font-size: 13px; fill: #FFFFFF !important; } .er.attributeBoxEven, .er.attributeBoxOdd { stroke: #CBD5E1; }',
+  'er': {
+    'diagramPadding': 20,
+    'entityPadding': 15,
+    'minEntityWidth': 120,
+    'minEntityHeight': 45
+  }
 }}%%
 erDiagram
     DIM_CLIENT ||--o{ FACT_LOAN_SNAPSHOT : "SK_ID_CURR (1:N)"
