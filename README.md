@@ -191,67 +191,9 @@ Every date-like field in this dataset (`MONTHS_BALANCE`, `DAYS_INSTALMENT`, `DAY
 
 Scoped deliberately to **physical, PK/FK-eligible tables only** - dimensions and facts. `vw_loan_monthly_status` and `vw_client_risk_features` are virtual SQL views, not stored entities (MySQL does not support foreign-key constraints on views), so they are documented separately as a data pipeline in §3.3 rather than folded into this ERD with crow's-foot notation that would misrepresent them as physical tables.
 
-```mermaid
-%%{init: {
-  'theme': 'default',
-  'themeVariables': {
-    'primaryColor': '#0B2545',
-    'primaryTextColor': '#FFFFFF',
-    'primaryBorderColor': '#0B2545',
-    'lineColor': '#2E5EAA',
-    'textColor': '#0B2545',
-    'mainBkg': '#FFFFFF',
-    'attributeBackgroundColorOdd': '#FFFFFF',
-    'attributeBackgroundColorEven': '#F1F5F9',
-    'fontFamily': '"Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif',
-    'fontSize': '12px'
-  },
-  'themeCSS': 'svg { background-color: #FFFFFF !important; border-radius: 8px; padding: 10px; } .er.entityBox { fill: #0B2545 !important; stroke: #0B2545 !important; } .er.entityLabel { fill: #FFFFFF !important; font-weight: bold; } .er.attributeBoxOdd { fill: #FFFFFF !important; stroke: #CBD5E1 !important; } .er.attributeBoxEven { fill: #F8FAFC !important; stroke: #CBD5E1 !important; } text { fill: #0B2545 !important; font-size: 11.5px !important; } text.entityLabel { fill: #FFFFFF !important; } .er.relationshipLine { stroke: #2E5EAA !important; stroke-width: 1.5px; } .er.relationshipLabel { fill: #2E5EAA !important; background-color: #FFFFFF !important; }'
-}}%%
-erDiagram
-    DIM_CLIENT ||--o{ FACT_LOAN_SNAPSHOT : "SK_ID_CURR (1:N)"
-    DIM_CLIENT ||--o{ FACT_INSTALLMENT_BEHAVIOR : "SK_ID_CURR (1:N)"
-    DIM_PREVIOUS_LOAN ||--o{ FACT_LOAN_SNAPSHOT : "SK_ID_PREV (1:N)"
-    DIM_MONTH_RELATIVE ||--o{ FACT_LOAN_SNAPSHOT : "MONTHS_BALANCE (1:N)"
-
-    DIM_CLIENT {
-        int SK_ID_CURR PK
-        int TARGET
-        string NAME_CONTRACT_TYPE
-        string CODE_GENDER
-        double AMT_INCOME_TOTAL
-        double AMT_CREDIT
-        int DAYS_BIRTH
-        int DAYS_EMPLOYED
-    }
-    DIM_PREVIOUS_LOAN {
-        int SK_ID_PREV PK
-        int SK_ID_CURR FK
-        string NAME_CONTRACT_STATUS
-        double AMT_APPLICATION
-        double AMT_CREDIT
-    }
-    DIM_MONTH_RELATIVE {
-        int MONTHS_BALANCE PK
-    }
-    FACT_LOAN_SNAPSHOT {
-        int SK_ID_PREV FK
-        int SK_ID_CURR FK
-        int MONTHS_BALANCE FK
-        int SK_DPD
-        int SK_DPD_DEF
-        string NAME_CONTRACT_STATUS
-        string product_type
-    }
-    FACT_INSTALLMENT_BEHAVIOR {
-        int SK_ID_PREV FK
-        int SK_ID_CURR FK
-        int NUM_INSTALMENT_NUMBER
-        double DAYS_INSTALMENT
-        double DAYS_ENTRY_PAYMENT
-        double payment_delay_days
-    }
-```
+<p align="center">
+  <img src="docs/screenshots/star_schema_erd.png" alt="CreditPulse Physical Star Schema ERD" width="850" style="background-color: #FFFFFF; padding: 10px; border-radius: 8px;" />
+</p>
 
 > Workbench does not auto-draw these relationship lines from `CREATE TABLE ... AS SELECT` output alone, since no `ADD CONSTRAINT FOREIGN KEY` statements were run - the lines above were verified against the join predicates actually used in the SQL (`c.SK_ID_CURR = ib.SK_ID_CURR`, etc.), not against enforced constraints. To make Workbench's Reverse-Engineer (`Ctrl+R`) draw them automatically, add explicit FKs post-load: `ALTER TABLE fact_loan_snapshot ADD CONSTRAINT fk_fls_client FOREIGN KEY (SK_ID_CURR) REFERENCES dim_client(SK_ID_CURR), ADD CONSTRAINT fk_fls_prev FOREIGN KEY (SK_ID_PREV) REFERENCES dim_previous_loan(SK_ID_PREV), ADD CONSTRAINT fk_fls_month FOREIGN KEY (MONTHS_BALANCE) REFERENCES dim_month_relative(MONTHS_BALANCE);`
 
