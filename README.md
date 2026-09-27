@@ -193,27 +193,20 @@ Scoped deliberately to **physical, PK/FK-eligible tables only** - dimensions and
 
 ```mermaid
 %%{init: {
-  'theme': 'base',
+  'theme': 'default',
   'themeVariables': {
     'primaryColor': '#0B2545',
     'primaryTextColor': '#FFFFFF',
     'primaryBorderColor': '#0B2545',
     'lineColor': '#2E5EAA',
     'textColor': '#0B2545',
-    'secondaryColor': '#2E5EAA',
-    'tertiaryColor': '#F3F6FA',
+    'mainBkg': '#FFFFFF',
     'attributeBackgroundColorOdd': '#FFFFFF',
-    'attributeBackgroundColorEven': '#F8FAFC',
-    'fontFamily': '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif',
+    'attributeBackgroundColorEven': '#F1F5F9',
+    'fontFamily': '"Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif',
     'fontSize': '12px'
   },
-  'themeCSS': 'svg { background-color: #FFFFFF !important; border-radius: 10px; padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); } .er.entityLabel { font-weight: 700; font-size: 13px; fill: #FFFFFF !important; } .er.attributeBoxEven, .er.attributeBoxOdd { stroke: #CBD5E1; }',
-  'er': {
-    'diagramPadding': 20,
-    'entityPadding': 15,
-    'minEntityWidth': 120,
-    'minEntityHeight': 45
-  }
+  'themeCSS': 'svg { background-color: #FFFFFF !important; border-radius: 8px; padding: 10px; } .er.entityBox { fill: #0B2545 !important; stroke: #0B2545 !important; } .er.entityLabel { fill: #FFFFFF !important; font-weight: bold; } .er.attributeBoxOdd { fill: #FFFFFF !important; stroke: #CBD5E1 !important; } .er.attributeBoxEven { fill: #F8FAFC !important; stroke: #CBD5E1 !important; } text { fill: #0B2545 !important; font-size: 11.5px !important; } text.entityLabel { fill: #FFFFFF !important; } .er.relationshipLine { stroke: #2E5EAA !important; stroke-width: 1.5px; } .er.relationshipLabel { fill: #2E5EAA !important; background-color: #FFFFFF !important; }'
 }}%%
 erDiagram
     DIM_CLIENT ||--o{ FACT_LOAN_SNAPSHOT : "SK_ID_CURR (1:N)"
