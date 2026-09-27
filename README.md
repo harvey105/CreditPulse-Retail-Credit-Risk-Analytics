@@ -32,7 +32,7 @@ A methodologically rigorous, production-aware retail credit risk data mart and *
 %%{init: {
   'theme': 'base',
   'themeVariables': { 'background': '#FFFFFF', 'lineColor': '#5B6B79', 'fontFamily': 'sans-serif' },
-  'flowchart': { 'nodeSpacing': 45, 'rankSpacing': 55 }
+  'flowchart': { 'htmlLabels': false, 'wrappingWidth': 200, 'nodeSpacing': 45, 'rankSpacing': 55 }
 }}%%
 graph TD
     classDef phase fill:#0B2545,stroke:#2E5EAA,stroke-width:2px,color:#ffffff,stroke-dasharray: 4 4;
@@ -42,34 +42,40 @@ graph TD
     classDef reg fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#8B4B00;
     classDef bi fill:#ffe4e6,stroke:#C9483C,stroke-width:2px,color:#7A1E17;
 
+    subgraph canvas [" "]
+    direction TD
+
     P1{{PHASE 1 - SQL DATA WAREHOUSING}}:::phase
     RAW[("8 Raw Kaggle CSVs<br/>307,511 clients | ~13.8M loan-months")]:::data
-    ETL["Bulk LOAD DATA LOCAL INFILE<br/>Explicit column order · post-load indexing"]:::process
-    STAR["Star Schema<br/>Dim_Client · Dim_Previous_Loan · Fact_Loan_Snapshot · Fact_Installment_Behavior"]:::process
-    SBV_MAP["SBV Circular 31/2024 Mapping<br/>CASE WHEN SK_DPD → Group 1–5"]:::reg
-    WIN["Window Functions<br/>LAG() migration sequence · ROWS BETWEEN 5 PRECEDING rolling DPD"]:::process
+    ETL["Bulk LOAD DATA LOCAL INFILE<br/>Explicit column order - post-load indexing"]:::process
+    STAR["Star Schema<br/>Dim_Client - Dim_Previous_Loan - Fact_Loan_Snapshot - Fact_Installment_Behavior"]:::process
+    SBV_MAP["SBV Circular 31/2024 Mapping<br/>CASE WHEN SK_DPD -> Group 1-5"]:::reg
+    WIN["Window Functions<br/>LAG migration sequence - ROWS BETWEEN 5 PRECEDING rolling DPD"]:::process
     VIEWS[("vw_loan_monthly_status (13.8M rows)<br/>vw_client_risk_features (307,511 rows)")]:::data
 
     P1 --> RAW --> ETL --> STAR --> SBV_MAP --> WIN --> VIEWS
 
-    P2{{PHASE 2 - PREDICTIVE MODELING & PROVISIONING}}:::phase
+    P2{{PHASE 2 - PREDICTIVE MODELING AND PROVISIONING}}:::phase
     WOE["WoE Binning + Information Value<br/>Fit on TRAIN split only - leakage-free"]:::process
     LOGIT["Logistic Scorecard<br/>AUC 0.6131 - regulator-explainable"]:::model
     LGBM["LightGBM Challenger<br/>AUC 0.6501 - non-linear benchmark"]:::model
-    OOF["Out-of-Fold PD Scoring<br/>cross_val_predict (honest, unbiased ranks)"]:::process
+    OOF["Out-of-Fold PD Scoring<br/>cross_val_predict, honest unbiased ranks"]:::process
     DECREE["Decree 86/2024 Provisioning Engine<br/>0/5/20/50/100% specific + 0.75% general buffer"]:::reg
-    EWS["EWS Watchlist<br/>Top-decile PD, currently Group 1–2"]:::model
+    EWS["EWS Watchlist<br/>Top-decile PD, currently Group 1-2"]:::model
 
     VIEWS ---> P2
     P2 --> WOE --> LOGIT & LGBM --> OOF --> DECREE --> EWS
 
     P3{{PHASE 3 - POWER BI EXECUTIVE DASHBOARD}}:::phase
-    DAX["DAX Measures<br/>NPL Ratio · PCR · Migration Rates · Stress What-If"]:::process
-    TABS["6-Tab Report<br/>Overview → Segmentation → Migration → Watchlist → Stress → Recommendations"]:::bi
+    DAX["DAX Measures<br/>NPL Ratio - PCR - Migration Rates - Stress What-If"]:::process
+    TABS["6-Tab Report<br/>Overview -> Segmentation -> Migration -> Watchlist -> Stress -> Recommendations"]:::bi
 
     EWS ---> P3
     DECREE ---> P3
     P3 --> DAX --> TABS
+    end
+
+    style canvas fill:#FFFFFF,stroke:#FFFFFF
 ```
 
 ---
@@ -198,7 +204,8 @@ Scoped deliberately to **physical, PK/FK-eligible tables only** - dimensions and
     'attributeBackgroundColorOdd': '#F8F1FB',
     'attributeBackgroundColorEven': '#EAD9F2',
     'fontFamily': 'sans-serif'
-  }
+  },
+  'er': { 'entityPadding': 18, 'minEntityWidth': 170, 'fontSize': 13 }
 }}%%
 erDiagram
     DIM_CLIENT ||--o{ FACT_LOAN_SNAPSHOT : "SK_ID_CURR (1:N)"
@@ -252,27 +259,37 @@ erDiagram
 The two analytical views sit **downstream** of the star schema and change grain partway through - `vw_loan_monthly_status` is a **row-level transform** of `fact_loan_snapshot` (same ~13.8M rows, window functions computed in place, true 1:1), while `vw_client_risk_features` is the product of **aggregating that 13.8M-row, loan-month grain down to 307,511 client-grain rows** (a genuine N:1 collapse, verified by the SQL's own checkpoint query: `SELECT COUNT(*) FROM vw_client_risk_features_export` - confirmed to return exactly 307,511, matching `dim_client`). Modeling this as an ERD 1:1 relationship, as an earlier draft of this diagram did, would misstate that collapse - it is documented instead as a lineage flow:
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'lineColor': '#5B6B79', 'fontFamily': 'sans-serif'}}}%%
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {'background': '#FFFFFF', 'lineColor': '#5B6B79', 'fontFamily': 'sans-serif'},
+  'flowchart': {'htmlLabels': false, 'wrappingWidth': 220}
+}}%%
 flowchart LR
     classDef fact fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0B2545;
     classDef view fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#4A148C;
     classDef out fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
 
-    FLS[("fact_loan_snapshot<br/>~13.8M rows · grain: SK_ID_PREV + MONTHS_BALANCE")]:::fact
-    FIB[("fact_installment_behavior<br/>grain: SK_ID_PREV + NUM_INSTALMENT_NUMBER")]:::fact
-    DC[("dim_client<br/>307,511 rows · grain: SK_ID_CURR")]:::fact
+    subgraph canvas [" "]
+    direction LR
 
-    VLMS["vw_loan_monthly_status<br/>SBV CASE WHEN + LAG() + ROWS BETWEEN 5 PRECEDING<br/>row-level transform - SAME 13.8M grain (1:1)"]:::view
+    FLS[("fact_loan_snapshot<br/>~13.8M rows - grain: SK_ID_PREV + MONTHS_BALANCE")]:::fact
+    FIB[("fact_installment_behavior<br/>grain: SK_ID_PREV + NUM_INSTALMENT_NUMBER")]:::fact
+    DC[("dim_client<br/>307,511 rows - grain: SK_ID_CURR")]:::fact
+
+    VLMS["vw_loan_monthly_status<br/>SBV CASE WHEN + LAG + ROWS BETWEEN 5 PRECEDING<br/>row-level transform - SAME 13.8M grain (1:1)"]:::view
     AGG1["MAX(rolling_6m_max_dpd)<br/>GROUP BY SK_ID_CURR (N:1)"]:::view
     AGG2["SUM / COUNT / MAX late-payment aggregates<br/>GROUP BY SK_ID_CURR (N:1)"]:::view
 
-    VCRF[("vw_client_risk_features<br/>307,511 rows · grain: SK_ID_CURR")]:::out
+    VCRF[("vw_client_risk_features<br/>307,511 rows - grain: SK_ID_CURR")]:::out
 
     FLS -->|"1:1"| VLMS -->|"GROUP BY"| AGG1
     FIB -->|"GROUP BY"| AGG2
     DC -->|"base anchor, 1:1"| VCRF
     AGG1 -->|"LEFT JOIN"| VCRF
     AGG2 -->|"LEFT JOIN"| VCRF
+    end
+
+    style canvas fill:#FFFFFF,stroke:#FFFFFF
 ```
 
 ---
